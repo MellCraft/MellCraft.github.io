@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import { site, navigation } from '../config';
+const { title = site.name, active = '' } = Astro.props;
+const pageTitle = title === site.name ? site.name : `${title} — ${site.name}`;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090a0d" /><meta name="description" content={site.description} />
+  <meta property="og:title" content={pageTitle} /><meta property="og:description" content={site.description} />
+  <title>{pageTitle}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="site-header">
+    <a class="brand" href={base}><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-name">MELL<span>CRAFT</span></span></a>
+    <nav class="desktop-nav">{navigation.map(item => <a class:list={['nav-link', active === item.href ? 'is-active' : '']} href={`${base}${item.href.replace(/^\//, '')}`}>{item.label}</a>)}</nav>
+    <div class="header-actions"><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false"><b>♫</b><span class="sound-label">ЗВУК ВИМК.</span></button><a class="button button-small button-red header-join" href={site.discord} target="_blank" rel="noreferrer">ПРИЄДНАТИСЬ ↗</a><button class="menu-toggle" id="menu-toggle" aria-label="Відкрити меню" aria-expanded="false"><i></i><i></i></button></div>
+  </header>
+  <nav class="mobile-menu" id="mobile-menu">{navigation.map(item => <a href={`${base}${item.href.replace(/^\//, '')}`}>{item.label}<span>↗</span></a>)}<a href={site.discord} target="_blank" rel="noreferrer">Discord ↗</a></nav>
+  <main><slot /></main>
+  <footer class="site-footer"><div class="footer-main"><a class="brand" href={base}><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-name">MELL<span>CRAFT</span></span></a><p>Не просто виживання.<br /><strong>Твоя історія починається тут.</strong></p><div class="footer-links"><a href={site.discord} target="_blank" rel="noreferrer">DISCORD ↗</a><a href={site.tiktok} target="_blank" rel="noreferrer">TIKTOK ↗</a></div></div><div class="footer-bottom"><span>© {new Date().getFullYear()} MELLCRAFT</span><span>Зроблено для тих, хто грає по-своєму.</span><a href="#top">НАГОРУ ↑</a></div></footer>
+  <script>
+    const menuButton = document.querySelector('#menu-toggle'); const menu = document.querySelector('#mobile-menu');
+    menuButton?.addEventListener('click', () => { const open = menuButton.getAttribute('aria-expanded') !== 'true'; menuButton.setAttribute('aria-expanded', String(open)); menu?.classList.toggle('is-open', open); });
+    const soundButton = document.querySelector('#sound-toggle'); let soundOn = false; let audio;
+    const tick = () => { if (!soundOn) return; audio ??= new AudioContext(); const osc = audio.createOscillator(); const gain = audio.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(520, audio.currentTime); osc.frequency.exponentialRampToValueAtTime(260, audio.currentTime + .055); gain.gain.setValueAtTime(.03, audio.currentTime); gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .06); osc.connect(gain); gain.connect(audio.destination); osc.start(); osc.stop(audio.currentTime + .06); };
+    soundButton?.addEventListener('click', async () => { soundOn = !soundOn; if (soundOn) { audio ??= new AudioContext(); if (audio.state === 'suspended') await audio.resume(); } soundButton.setAttribute('aria-pressed', String(soundOn)); soundButton.querySelector('.sound-label').textContent = soundOn ? 'ЗВУК УВІМК.' : 'ЗВУК ВИМК.'; tick(); });
+    document.querySelectorAll('a, button:not(#sound-toggle)').forEach(el => el.addEventListener('click', tick));
+  </script>
+</body></html>

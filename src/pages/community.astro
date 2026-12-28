@@ -1,0 +1,5 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
+---
+<BaseLayout title="Спільнота" active="/community/"><section class="page-hero wrap"><span class="eyebrow">ЗА МЕЖАМИ ГРИ</span><h1>ЗАЛИШАЙСЯ<br /><span>НА ЗВ’ЯЗКУ.</span></h1><p>Приєднуйся до спільноти, стеж за новинами та ділись своїми моментами.</p></section><section class="wrap social-grid section-pad"><a class="social-card discord-card" href={site.discord} target="_blank" rel="noreferrer"><span class="social-overline">НАША СПІЛЬНОТА</span><div class="social-icon">◈</div><h2>DISCORD</h2><p>Спілкуйся з гравцями, став запитання та дізнавайся про важливі оголошення.</p><span class="social-cta">ПРИЄДНАТИСЯ ↗</span></a><a class="social-card tiktok-card" href={site.tiktok} target="_blank" rel="noreferrer"><span class="social-overline">ВІДЕО ТА МОМЕНТИ</span><div class="social-icon">♪</div><h2>TIKTOK</h2><p>Кліпи, моменти з сервера та контент Mellcraft.</p><span class="social-cta">@OFFICIAL_MELLCRAFT ↗</span></a></section></BaseLayout>
